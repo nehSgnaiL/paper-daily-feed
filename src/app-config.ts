@@ -16,6 +16,10 @@ export type AppConfig = {
   metadataEnrichment: MetadataEnrichmentConfig;
   summary: SummaryConfig;
   dailyRomance: DailyRomanceConfig;
+  personalEdition: {
+    enabled: boolean;
+    probability: number;
+  };
   delivery: DeliveryConfig;
   runtime: {
     debug: boolean;
@@ -386,6 +390,7 @@ function normalizeAppConfig(rawConfig: UnknownRecord, env: Env): AppConfig {
   const metadataEnrichmentCrossref = asRecord(metadataEnrichment.crossref);
   const summary = asRecord(rawConfig.summary);
   const dailyRomance = asRecord(rawConfig.dailyRomance);
+  const personalEdition = asRecord(rawConfig.personalEdition);
   const delivery = asRecord(rawConfig.delivery);
   const runtime = asRecord(rawConfig.runtime);
 
@@ -460,6 +465,10 @@ function normalizeAppConfig(rawConfig: UnknownRecord, env: Env): AppConfig {
     },
     dailyRomance: {
       enabled: asBoolean(dailyRomance.enabled, true)
+    },
+    personalEdition: {
+      enabled: asBoolean(personalEdition.enabled, true),
+      probability: asNumberInRange(personalEdition.probability, 0.05, "personalEdition.probability", 0, 1)
     },
     delivery: {
       mode: "smtp",

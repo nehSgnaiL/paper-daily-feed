@@ -156,6 +156,12 @@
     // for providing their public quotation APIs.
     "enabled": true
   },
+  "personalEdition": {
+    // Occasionally send a personal edition in place of paper recommendations.
+    "enabled": true,
+    // Daily probability from 0 to 1. Defaults to 0.05 (5%).
+    "probability": 0.05
+  },
   "delivery": {
     // Can skip the whole delivery section if your GitHub Secrets use the default names:
     // SENDER, RECEIVER, SMTP_SERVER, SMTP_PORT, SENDER_PASSWORD.

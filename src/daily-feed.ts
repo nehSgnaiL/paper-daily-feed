@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import journals from "../data/journals.config.js";
 import type { AppConfig } from "./app-config.js";
 import { loadAppConfig } from "./app-config.js";
@@ -12,6 +13,7 @@ import {
   repairRecommendationMetadata
 } from "./paper-metadata.js";
 import {
+  deliverPersonalEdition,
   deliverRecommendations,
   type RecommendationDeliveryDependencies
 } from "./recommendation-delivery.js";
@@ -52,6 +54,17 @@ const defaultDependencies: DailyFeedDependencies = {
   delivery: { sendEmail }
 };
 
+function isPersonalEdition(config: AppConfig, env: Env, now: Date): boolean {
+  const { enabled, probability } = config.personalEdition;
+  if (!enabled || probability === 0) return false;
+
+  // Keep the choice stable across retries on the same UTC day for this feed.
+  const date = now.toISOString().slice(0, 10);
+  const feedDay = JSON.stringify([env.GITHUB_REPOSITORY ?? "", config.delivery.to.trim().toLowerCase(), date]);
+  const draw = createHash("sha256").update(feedDay).digest().readUInt32BE(0) / 2 ** 32;
+  return draw < probability;
+}
+
 export async function runDailyFeed(
   mode: DailyFeedMode,
   env: Env = process.env,
@@ -61,6 +74,12 @@ export async function runDailyFeed(
   console.log("Loaded app config.");
   for (const line of configSummaryLines(config)) {
     console.log(line);
+  }
+
+  const now = new Date();
+  if (isPersonalEdition(config, env, now)) {
+    console.log("Selected the personal edition for today.");
+    return deliverPersonalEdition(mode, config, now, dependencies.delivery);
   }
 
   console.log("Building interest corpus...");

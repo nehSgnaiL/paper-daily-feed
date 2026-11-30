@@ -23,6 +23,7 @@ export function configSummaryLines(config: AppConfig): string[] {
     `- metadataEnrichment: enabled=${config.metadataEnrichment.enabled}, crossref=${config.metadataEnrichment.crossref.enabled}`,
     `- summary: enabled=${config.summary.enabled}, model=${config.summary.model}, language=${config.summary.language}`,
     `- dailyRomance: enabled=${config.dailyRomance.enabled}`,
+    `- personalEdition: enabled=${config.personalEdition.enabled}, probability=${config.personalEdition.probability}`,
     `- delivery: mode=${config.delivery.mode}, from=${config.delivery.from || "(empty)"}, to=${config.delivery.to || "(empty)"}, smtpHost=${config.delivery.smtpHost || "(empty)"}, smtpPort=${config.delivery.smtpPort}`,
     `- runtime: debug=${config.runtime.debug}, sendEmpty=${config.runtime.sendEmpty}`
   ];

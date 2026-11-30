@@ -5,9 +5,6 @@ export const EMAIL_WIDTH = 600;
 
 export const SHARED_EMAIL_STYLES = `
       :root { color-scheme: light dark; supported-color-schemes: light dark; }
-      @media only screen and (max-width: 420px) {
-        .header-meta { display: none !important; }
-      }
       @media (prefers-color-scheme: dark) {
         .email-body, .page { background: #000000 !important; }
         .paper-card, .code-block { background: #1c1c1e !important; }
@@ -40,20 +37,16 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export function renderSharedEmailHeader(endLabel: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="header-rule border-color" style="border-bottom: 1px solid #d2d2d7;">
+export function renderSharedEmailHeader(editionLabel: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
-                      <td valign="middle" style="padding-bottom: 14px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                          <tr>
-                            <td width="44" valign="middle">
-                              <img src="cid:${EMAIL_ICON_CID}" width="40" height="40" alt="" style="display: block; width: 40px; height: 40px; border: 0; border-radius: 12px;">
-                            </td>
-                            <td valign="middle" style="padding-left: 10px; color: #007aff; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;" class="accent">Daily Paper Feeds</td>
-                          </tr>
-                        </table>
+                      <td valign="top" style="padding: 1px 9px 0 0;">
+                        <img src="cid:${EMAIL_ICON_CID}" width="24" height="24" alt="" style="display: block; border: 0;">
                       </td>
-                      <td valign="middle" align="right" style="padding-bottom: 14px; color: #6e6e73; font-size: 14px; font-weight: 400; letter-spacing: 0.06em; white-space: nowrap;" class="header-meta text-tertiary">${escapeHtml(endLabel)}</td>
+                      <td valign="top">
+                        <p class="text-primary" style="margin: 0; color: #1d1d1f; font-size: 16px; font-weight: 700; line-height: 1.35;">Daily Paper Feeds</p>
+                        <p class="header-meta text-tertiary" style="margin: 5px 0 0 0; color: #6e6e73; font-size: 13px; line-height: 1.4;">${escapeHtml(editionLabel)}</p>
+                      </td>
                     </tr>
                   </table>`;
 }

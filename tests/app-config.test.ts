@@ -297,6 +297,10 @@ describe("loadAppConfig", () => {
       dailyRomance: {
         enabled: true
       },
+      personalEdition: {
+        enabled: true,
+        probability: 0.05
+      },
       delivery: {
         mode: "smtp",
         from: "",
@@ -310,6 +314,17 @@ describe("loadAppConfig", () => {
         sendEmpty: false
       }
     });
+  });
+
+  it("accepts personal edition settings and rejects out-of-range probabilities", () => {
+    const config = loadAppConfig({}, json({ personalEdition: { enabled: false, probability: 0 } }));
+    expect(config.personalEdition).toEqual({ enabled: false, probability: 0 });
+
+    for (const probability of [-0.01, 1.01]) {
+      expect(() => loadAppConfig({}, json({ personalEdition: { probability } }))).toThrow(
+        "Expected personalEdition.probability to be between 0 and 1"
+      );
+    }
   });
 
   it("uses default environment variable names for service credentials", () => {

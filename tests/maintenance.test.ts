@@ -19,9 +19,9 @@ describe("renderMaintenanceEmail", () => {
     expect(html).toContain("检测到新版本");
     expect(html).not.toContain("#e8f4ff");
     expect(html).toContain('width="600"');
-    expect(html).toContain('src="cid:paper-daily-feed-icon"');
-    expect(html).toContain("border-bottom: 1px solid #d2d2d7");
-    expect(html).toContain("font-size: 14px; font-weight: 400; letter-spacing: 0.06em;");
+    expect(html).toContain('src="cid:paper-daily-feed-icon" width="24" height="24" alt=""');
+    expect(html).toContain(">Daily Paper Feeds</p>");
+    expect(html).toMatch(/<p class="header-meta text-tertiary"[^>]*>Maintenance<\/p>/);
     expect(html).not.toContain("border: 1px solid #d9ebff");
     expect(html).toContain('class="maintenance-main"');
     expect(html).toContain('border-top: 1px solid #e5e5e7;');
@@ -40,7 +40,6 @@ describe("renderMaintenanceEmail", () => {
     expect(html).toContain('class="muted-link" style="color: #aeaeb2; text-decoration: underline;">Manage settings</a>');
     expect(html).toContain(`${packageMetadata.homepage}#customization`);
     expect(html).not.toContain("Unsubscribe");
-    expect(html).toContain(".header-meta { display: none !important; }");
     expect(html).toContain(".action-link { text-decoration: underline !important; }");
     expect(html).toContain('lang="zh-CN"');
     expect(html).toContain(

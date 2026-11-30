@@ -206,7 +206,7 @@ export function renderMaintenanceEmail(notice: MaintenanceNotice): string {
           <table role="presentation" width="${EMAIL_WIDTH}" cellpadding="0" cellspacing="0" border="0" align="center" class="email-shell" style="width: 100%; max-width: ${EMAIL_WIDTH}px; table-layout: fixed; border-collapse: collapse;">
             <tr>
               <td class="header-pad" style="padding: 10px 20px 26px 20px;">
-                ${renderSharedEmailHeader("MAINTENANCE")}
+                ${renderSharedEmailHeader("Maintenance")}
               </td>
             </tr>
             <tr>
