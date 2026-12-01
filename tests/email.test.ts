@@ -60,7 +60,7 @@ describe("renderEmail", () => {
     expect(html).not.toContain("Matched your interests");
     expect(html).not.toContain("Urban mobility and climate adaptation");
     expect(html).toContain('class="paper-card"');
-    expect(html).toContain('style="padding: 0 0 36px 0;"');
+    expect(html).toContain('style="padding: 0 0 24px 0;"');
     expect(html).toContain('class="paper-pad" style="padding: 0 28px;');
     expect(html).not.toContain("border: 1px solid #d9ebff");
     expect(html).not.toContain("border-radius: 18px");
@@ -74,7 +74,7 @@ describe("renderEmail", () => {
     expect(html).toContain(">Manage settings</a>");
     expect(html).toContain(`${packageMetadata.homepage}#customization`);
     expect(html).not.toContain("Unsubscribe");
-    expect(html).toContain(".header-meta { display: none !important; }");
+    expect(html).not.toContain(".header-meta { display: none !important; }");
     expect(html).toContain(".action-link { text-decoration: underline !important; }");
     expect(html).not.toContain("color: #0051d5");
     expect(html).toContain('lang="en"');
@@ -89,12 +89,11 @@ describe("renderEmail", () => {
     expect(html).toContain("background: #000000 !important");
     expect(html).toContain("background: #1c1c1e !important");
     expect(html).toContain("color: #0a84ff !important");
-    expect(html).toContain('src="cid:paper-daily-feed-icon"');
+    expect(html).toContain('src="cid:paper-daily-feed-icon" width="24" height="24" alt=""');
     expect(html).toContain(
-      'style="padding-left: 10px; color: #007aff; font-size: 18px; font-weight: 700;'
+      '<p class="text-primary" style="margin: 0; color: #1d1d1f; font-size: 16px; font-weight: 700; line-height: 1.35;">Daily Paper Feeds</p>'
     );
-    expect(html).toContain('class="header-rule border-color"');
-    expect(html).toContain("border-bottom: 1px solid #d2d2d7");
+    expect(html).not.toContain('class="header-rule border-color"');
     expect(html).not.toContain("paper-daily-feed-icon-light");
     expect(html).not.toContain("raw.githubusercontent.com");
     expect(html).not.toContain("<article");
@@ -139,12 +138,8 @@ describe("renderEmail", () => {
       html.indexOf("A paper before the daily quotation")
     );
     expect(html.indexOf("空山新雨后")).toBeLessThan(html.indexOf("Built with"));
-    expect(html).toContain("AUG 25 2026");
-    expect(html).not.toContain("AUG 25, 2026");
-    expect(html).toContain(
-      'align="right" style="padding-bottom: 14px; color: #6e6e73; font-size: 14px; font-weight: 400; letter-spacing: 0.06em; white-space: nowrap;" class="header-meta text-tertiary"'
-    );
-    expect(html.indexOf("AUG 25 2026")).toBeLessThan(html.indexOf("空山新雨后"));
+    expect(html).toMatch(/<p class="header-meta text-tertiary"[^>]*>Aug 25, 2026<\/p>/);
+    expect(html.indexOf("Aug 25, 2026")).toBeLessThan(html.indexOf("空山新雨后"));
     expect(html).toContain('class="romance-copy-cell"');
     expect(html).toContain('align="left" class="romance-copy-cell"');
     expect(html).toContain("padding: 0; text-align: left;");
@@ -224,13 +219,13 @@ describe("renderEmail", () => {
 
     expect(editorialHtml).not.toContain("Today&rsquo;s brief");
     expect(editorialHtml).toContain("空间网络正在重塑可达性研究</h1>");
-    expect(editorialHtml).toContain('<h1 lang="zh-CN" class="text-primary"');
+    expect(editorialHtml).toContain('<h1 lang="zh-CN" class="editorial-title text-primary"');
     expect(editorialHtml).toContain('<p lang="zh-CN" class="editorial-overview text-secondary"');
     expect(editorialHtml).toContain('<p lang="zh-CN" class="paper-copy text-primary"');
     expect(editorialHtml).not.toContain("空间网络正在重塑可达性研究。</h1>");
     expect(editorialHtml).not.toContain('class="brief-label text-tertiary"');
-    expect(editorialHtml).toContain('class="editorial-copy"');
-    expect(editorialHtml).toContain("padding: 0; text-align: left;");
+    expect(editorialHtml).toContain('class="editorial-copy" style="padding: 0 28px 24px; text-align: left;"');
+    expect(editorialHtml).toContain('class="paper-inner border-color"');
     expect(editorialHtml).not.toContain("letter-spacing: -0.025em; text-align: center;");
     expect(editorialHtml).not.toContain("Start here");
     expect(editorialHtml).not.toContain("TLDR:");
@@ -246,7 +241,7 @@ describe("renderEmail", () => {
     expect(editorialHtml).not.toContain('class="text-tertiary" style="color: #6e6e73;"');
     expect(editorialHtml).not.toContain("Takeaway");
     expect(editorialHtml).not.toContain("Why this fits");
-    expect(editorialHtml).toContain("AUG 25 2026");
+    expect(editorialHtml).toContain("Aug 25, 2026");
     expect(editorialHtml.indexOf("Networks shape accessible cities")).toBeLessThan(
       editorialHtml.indexOf("A quiet thought between the brief and the papers.")
     );
@@ -254,7 +249,8 @@ describe("renderEmail", () => {
     expect(fallbackHtml).not.toContain('class="brief-label text-tertiary"');
     expect(fallbackHtml).not.toContain(">TLDR:</strong>");
     expect(fallbackHtml).not.toContain("Abstract:");
-    expect(fallbackHtml).toContain("AUG 25 2026");
+    expect(fallbackHtml).not.toContain('class="paper-inner border-color"');
+    expect(fallbackHtml).toContain("Aug 25, 2026");
   });
 
   it("renders only the title translation for a title-only paper brief", () => {

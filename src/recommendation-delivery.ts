@@ -1,13 +1,14 @@
 import type { AppConfig, SummaryConfig } from "./app-config.js";
 import type { DeliveryHistorySession } from "./delivery-history.js";
 import { fetchDailyRomance, type DailyRomance } from "./daily-romance.js";
-import { renderEmail, sendEmail } from "./email.js";
+import { PERSONAL_EDITION_TITLE, renderEmail, renderPersonalEditionEmail, sendEmail } from "./email.js";
 import { createOpenAIEditorialSummarizer, type EditorialDigest } from "./summary.js";
 import type { InterestClusterSummary, RecommendedPaper } from "./types.js";
 
 type Env = Record<string, string | undefined>;
 
 type DeliveryMode = "run" | "preview-email";
+type EmailDeliveryConfig = Pick<AppConfig, "delivery" | "runtime">;
 
 export type RecommendationDeliveryResult = {
   recommendationCount: number;
@@ -44,8 +45,8 @@ function ordinalDay(day: number): string {
   return `${day}th`;
 }
 
-function datedEmailSubject(date: Date): string {
-  return `Paper feed for ${ordinalDay(date.getUTCDate())} ${date.toLocaleString("en-US", {
+function formatSubjectDate(date: Date): string {
+  return `${ordinalDay(date.getUTCDate())} ${date.toLocaleString("en-US", {
     month: "long",
     timeZone: "UTC"
   })} ${date.getUTCFullYear()}`;
@@ -104,6 +105,46 @@ export function renderRecommendationEmail(
   return html;
 }
 
+function loadDailyRomance(config: AppConfig["dailyRomance"], dependencies: RecommendationDeliveryDependencies) {
+  return config.enabled ? (dependencies.fetchDailyRomance ?? fetchDailyRomance)() : null;
+}
+
+async function deliverRenderedEmail(
+  html: string,
+  subject: string,
+  label: string,
+  mode: DeliveryMode,
+  config: EmailDeliveryConfig,
+  dependencies: RecommendationDeliveryDependencies
+): Promise<Pick<RecommendationDeliveryResult, "sent" | "deliveryDetails">> {
+  if (mode === "preview-email" || config.runtime.debug) {
+    if (config.runtime.debug && mode === "run") {
+      console.log(`Debug mode enabled. Skipping email send for ${label}.`);
+    }
+    console.log(html);
+    return { sent: false, deliveryDetails: "" };
+  }
+
+  console.log(`Sending ${label} via SMTP...`);
+  const delivery = await dependencies.sendEmail(config.delivery, html, subject);
+  const deliveryDetails = describeDelivery(delivery);
+  console.log(`Sent ${label}${deliveryDetails}.`);
+  return { sent: true, deliveryDetails };
+}
+
+export async function deliverPersonalEdition(
+  mode: DeliveryMode,
+  config: EmailDeliveryConfig & Pick<AppConfig, "dailyRomance">,
+  now = new Date(),
+  dependencies: RecommendationDeliveryDependencies = defaultDependencies
+): Promise<RecommendationDeliveryResult> {
+  const romance = await loadDailyRomance(config.dailyRomance, dependencies);
+  const html = renderPersonalEditionEmail(romance, now);
+  const subject = `${PERSONAL_EDITION_TITLE} · ${formatSubjectDate(now)}`;
+  const delivery = await deliverRenderedEmail(html, subject, "the personal edition", mode, config, dependencies);
+  return { recommendationCount: 0, html, ...delivery };
+}
+
 export async function deliverRecommendations(
   recommendations: RecommendedPaper[],
   mode: DeliveryMode,
@@ -119,29 +160,22 @@ export async function deliverRecommendations(
   }
 
   const digest = await generateEditorialDigest(recommendations, config.summary);
-  const romance = config.dailyRomance.enabled
-    ? await (dependencies.fetchDailyRomance ?? fetchDailyRomance)()
-    : null;
+  const romance = await loadDailyRomance(config.dailyRomance, dependencies);
   const html = renderRecommendationEmail(recommendations, romance, digest, now);
-  if (mode === "preview-email" || config.runtime.debug) {
-    if (config.runtime.debug && mode === "run") {
-      console.log(`Debug mode enabled. Skipping email send for ${recommendations.length} recommendations.`);
-    }
-    console.log(html);
-    return { recommendationCount: recommendations.length, html, sent: false, deliveryDetails: "" };
-  }
-
-  console.log(`Sending ${recommendations.length} recommendations via SMTP...`);
-  const delivery = await dependencies.sendEmail(config.delivery, html, datedEmailSubject(now));
-  if (recommendations.length > 0) {
+  const delivery = await deliverRenderedEmail(
+    html,
+    `Paper feed for ${formatSubjectDate(now)}`,
+    `${recommendations.length} recommendations`,
+    mode,
+    config,
+    dependencies
+  );
+  if (delivery.sent && recommendations.length > 0) {
     deliveryHistory.confirmSuccessfulDelivery(recommendations, now);
   }
-  const deliveryDetails = describeDelivery(delivery);
-  console.log(`Sent ${recommendations.length} recommendations${deliveryDetails}.`);
   return {
     recommendationCount: recommendations.length,
     html,
-    sent: true,
-    deliveryDetails
+    ...delivery
   };
 }

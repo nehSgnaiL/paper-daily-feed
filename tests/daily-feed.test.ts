@@ -33,7 +33,7 @@ const metadataRepairMock = {
 };
 const emailMock = {
   sendEmail: mock(),
-  fetchDailyRomance: mock(async () => null)
+  fetchDailyRomance: mock<NonNullable<DailyFeedDependencies["delivery"]["fetchDailyRomance"]>>(async () => null)
 };
 const historySessionMock = {
   filterUndeliveredPapers: mock(),
@@ -119,6 +119,10 @@ function config(overrides: Partial<AppConfig> = {}): AppConfig {
     dailyRomance: {
       enabled: true
     },
+    personalEdition: {
+      enabled: false,
+      probability: 0.05
+    },
     delivery: {
       mode: "smtp",
       from: "sender@example.test",
@@ -177,6 +181,69 @@ describe("runDailyFeed delivery history", () => {
     );
     metadataRepairMock.repairRecommendationMetadata.mockImplementation(async (recommendations) => recommendations);
     emailMock.sendEmail.mockResolvedValue({ messageId: "message-id" });
+    emailMock.fetchDailyRomance.mockResolvedValue(null);
+  });
+
+  it("sends a personal edition with Daily Romance and skips paper processing and history", async () => {
+    emailMock.fetchDailyRomance.mockResolvedValue({
+      text: "Let this day be yours.",
+      author: "Example Author",
+      sourceTitle: "",
+      sourceName: "Example",
+      sourceUrl: "https://example.test/quote"
+    });
+
+    const result = await runDailyFeed(
+      "run",
+      {},
+      config({ personalEdition: { enabled: true, probability: 1 } }),
+      dependencies
+    );
+
+    expect(result.sent).toBe(true);
+    expect(result.recommendationCount).toBe(0);
+    expect(result.html).toContain("Time for something else");
+    expect(result.html).toContain("Let this day be yours.");
+    expect(result.html).not.toContain('class="paper-card');
+    expect(result.html).not.toContain("No recommended papers today");
+    expect(emailMock.sendEmail).toHaveBeenCalledTimes(1);
+    expect(emailMock.sendEmail.mock.calls[0]?.[2]).toMatch(/^Time for something else · /);
+    expect(corpusMock.buildInterestCorpus).not.toHaveBeenCalled();
+    expect(feedMock.fetchRecentFeedPapers).not.toHaveBeenCalled();
+    expect(matchingMock.rankPapers).not.toHaveBeenCalled();
+    expect(historyMock.openDeliveryHistory).not.toHaveBeenCalled();
+  });
+
+  it("previews a personal edition without sending when Daily Romance is disabled", async () => {
+    const result = await runDailyFeed(
+      "preview-email",
+      {},
+      config({
+        personalEdition: { enabled: true, probability: 1 },
+        dailyRomance: { enabled: false }
+      }),
+      dependencies
+    );
+
+    expect(result.html).toContain("Time for something else");
+    expect(result.sent).toBe(false);
+    expect(emailMock.fetchDailyRomance).not.toHaveBeenCalled();
+    expect(emailMock.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { enabled: true, probability: 0 },
+    { enabled: false, probability: 1 }
+  ])("runs the normal paper feed when the personal edition is off (%j)", async (personalEdition) => {
+    const result = await runDailyFeed(
+      "run",
+      {},
+      config({ personalEdition }),
+      dependencies
+    );
+
+    expect(result.recommendationCount).toBe(1);
+    expect(result.html).not.toContain("Time for something else");
   });
 
   it("filters delivered papers before ranking and saves history after successful delivery", async () => {

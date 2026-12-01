@@ -17,6 +17,13 @@ const ABSTRACT_EXCERPT_LIMIT = 320;
 const EMAIL_SENDER_NAME = "Daily Paper Feeds";
 const FALLBACK_PREHEADER = "Research selected for you, ready when you are.";
 
+const PERSONAL_EDITION_BRIEF: TodayBrief = {
+  headline: "Time for something else",
+  overview: "Put the reading list aside for today. Spend that time on something you’ve been meaning to make, learn, or finish."
+};
+
+export const PERSONAL_EDITION_TITLE = PERSONAL_EDITION_BRIEF.headline;
+
 type RenderablePaper = Omit<RecommendedPaper, "matchContext"> & {
   matchContext?: RecommendedPaper["matchContext"];
 };
@@ -39,15 +46,12 @@ function formatDate(value: Date | null): string {
 }
 
 function formatEditionDate(value: Date): string {
-  return value
-    .toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC"
-    })
-    .replace(",", "")
-    .toUpperCase();
+  return value.toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC"
+  });
 }
 
 function truncateText(value: string, maxLength: number): string {
@@ -98,18 +102,16 @@ function renderBrand(editionDate: Date): string {
 }
 
 function renderEditorial(brief: TodayBrief): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 20px;">
-                    <tr>
-                      <td class="editorial-copy" style="padding: 0; text-align: left;">
-                        <h1${languageAttribute(brief.headline)} class="text-primary" style="margin: 0; color: #1d1d1f; font-size: 30px; line-height: 1.14; font-weight: 700; letter-spacing: -0.025em;">${escapeHtml(
+  return `<tr>
+                      <td class="editorial-copy" style="padding: 0 28px 24px; text-align: left;">
+                        <h1${languageAttribute(brief.headline)} class="editorial-title text-primary" style="margin: 0; color: #1d1d1f; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; overflow-wrap: anywhere;">${escapeHtml(
                           brief.headline
                         )}</h1>
-                        <p${languageAttribute(brief.overview)} class="editorial-overview text-secondary" style="margin: 14px 0 0 0; color: #424245; font-size: 17px; line-height: 1.5;">${escapeHtml(
+                        <p${languageAttribute(brief.overview)} class="editorial-overview text-secondary" style="max-width: 475px; margin: 12px 0 0 0; color: #424245; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere;">${escapeHtml(
                           brief.overview
                         )}</p>
                       </td>
-                    </tr>
-                  </table>`;
+                    </tr>`;
 }
 
 function renderMetaLine(paper: RenderablePaper): string {
@@ -155,13 +157,17 @@ function renderBrief(brief: PaperBrief | undefined, paper: RenderablePaper): str
   )}</p>`;
 }
 
-function renderPaper(paper: RenderablePaper, brief?: PaperBrief): string {
+function renderPaper(paper: RenderablePaper, brief: PaperBrief | undefined, separated: boolean): string {
+  const paperAttributes = separated
+    ? 'class="paper-inner border-color" style="padding-top: 18px; border-top: 1px solid #e5e5e7;"'
+    : 'class="paper-inner"';
+
   return `<tr>
-            <td style="padding: 0 0 36px 0;">
+            <td style="padding: 0 0 24px 0;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="paper-card" style="width: 100%; table-layout: fixed; background: #ffffff; border-collapse: separate;">
                 <tr>
                   <td class="paper-pad" style="padding: 0 28px; overflow-wrap: anywhere; word-break: break-word;">
-                    <div class="paper-inner" style="padding: 8px 0;">
+                    <div ${paperAttributes}>
                     <h2 class="paper-title" style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; word-break: break-word;">
                       <a class="text-primary" href="${escapeHtml(paper.url)}" style="color: #1d1d1f; text-decoration: none;">${escapeHtml(
                         paper.title
@@ -192,12 +198,27 @@ export function renderEmail(
   const briefByUrl = new Map(
     papers.map((paper, index) => [paper.url, digest?.papers[index]] as const)
   );
-  const preheader = digest?.todayBrief?.overview || fallbackPreheader(sortedPapers);
+  const brief = digest?.todayBrief ?? null;
+  const preheader = brief?.overview || fallbackPreheader(sortedPapers);
   const content =
     sortedPapers.length === 0
-      ? `<tr><td class="paper-card text-secondary" style="background: #ffffff; padding: 24px; color: #424245; font-size: 17px; line-height: 1.5;">No recommended papers today.</td></tr>`
-      : sortedPapers.map((paper) => renderPaper(paper, briefByUrl.get(paper.url))).join("\n");
+      ? `<tr><td class="paper-pad paper-card text-secondary" style="background: #ffffff; padding: 0 28px 24px; color: #424245; font-size: 17px; line-height: 1.5;">No recommended papers today.</td></tr>`
+      : sortedPapers.map((paper, index) => renderPaper(paper, briefByUrl.get(paper.url), brief !== null || index > 0)).join("\n");
 
+  return renderEmailLayout(preheader, brief, content, romance, now);
+}
+
+export function renderPersonalEditionEmail(romance: DailyRomance | null = null, now = new Date()): string {
+  return renderEmailLayout(PERSONAL_EDITION_BRIEF.overview, PERSONAL_EDITION_BRIEF, "", romance, now);
+}
+
+function renderEmailLayout(
+  preheader: string,
+  brief: TodayBrief | null,
+  content: string,
+  romance: DailyRomance | null,
+  now: Date
+): string {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -214,12 +235,10 @@ export function renderEmail(
       .paper-inner a:focus-visible { outline: 2px solid #007aff; outline-offset: 6px; }
       .paper-details p { line-height: 1.5 !important; }
       @media only screen and (max-width: 680px) {
-        .page-pad { padding: 24px 10px !important; }
+        .page-pad { padding: 16px 10px !important; }
         .email-shell { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
-        .header-pad { padding: 24px 20px !important; }
-        .closing-pad { padding-left: 20px !important; padding-right: 20px !important; }
-        .editorial-copy { padding-left: 0 !important; padding-right: 0 !important; }
-        .paper-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .header-pad, .editorial-copy, .paper-pad, .closing-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .editorial-title { font-size: 28px !important; }
       }
       @media only screen and (min-width: 600px) {
         .paper-title { font-size: 24px !important; }
@@ -233,19 +252,18 @@ export function renderEmail(
     )}</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page" style="width: 100%; border-collapse: collapse;">
       <tr>
-        <td align="center" class="page-pad" style="padding: 34px 16px; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1d1d1f;">
+        <td align="center" class="page-pad" style="padding: 24px 16px; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1d1d1f;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" align="center" class="email-shell" style="width: 100%; max-width: ${EMAIL_WIDTH}px; table-layout: fixed; border-collapse: collapse;">
             <tr>
-              <td class="header-pad" style="padding: 28px 28px 24px 28px;">
+              <td class="header-pad" style="padding: 22px 28px 24px;">
                 ${renderBrand(now)}
-                ${digest?.todayBrief ? renderEditorial(digest.todayBrief) : ""}
               </td>
             </tr>
+            ${brief ? renderEditorial(brief) : ""}
             ${content}
+            ${romance ? `<tr><td class="closing-pad" style="padding: 0 28px 24px;">${renderRomance(romance)}</td></tr>` : ""}
             <tr>
               <td align="left" style="padding: 0 28px 28px; text-align: left; color: #86868b; font-size: 14px; line-height: 1.5;" class="closing-pad text-tertiary">
-                ${romance ? renderRomance(romance) : ""}
-                <div style="height: ${romance ? "28px" : "0"}; font-size: 0; line-height: 0;">&nbsp;</div>
                 ${renderSharedEmailFooter()}
               </td>
             </tr>
