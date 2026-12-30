@@ -2,14 +2,6 @@
   "version": 1,
   "delivered": [
     {
-      "fingerprint": "10c3d1e4e0b55b18e0464ff154214754bc8999ca678d6652d90c8efaf4704c60",
-      "deliveredAt": "2026-07-02T23:23:36.021Z"
-    },
-    {
-      "fingerprint": "e146000ba29e9e5c167e908c327bfafdf500d169b99ce13339e804facf716162",
-      "deliveredAt": "2026-07-02T23:23:36.021Z"
-    },
-    {
       "fingerprint": "1cb6fde56abeef3bb5a24f63608fc8bc96173fb2063dd05bee98fb03028dd51c",
       "deliveredAt": "2026-07-03T23:20:40.110Z"
     },
@@ -6360,6 +6352,42 @@
     {
       "fingerprint": "20454757736b07cdec481e95474136d4219edddab978f4bf5043caee3a2be13b",
       "deliveredAt": "2026-12-29T04:15:59.823Z"
+    },
+    {
+      "fingerprint": "0893478aa9a7cf7cd211e5ba88dbb3825c5f5671b0ff80a51bb44494fef636e3",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "0cb6a412aecbe1a6a804cdfea22076e713482cd788152587b1124d0ba5787e3f",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "2b7b7f62b1eeb060347c50d922da5b30f6f45cda4ed6c8bff0f21a71fe6038f3",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "f7b06602ddf1efa396b6f20f5e731acab87f1129ff31b0b61ad48f079749f065",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "230699424292ca61b86fbda44cf42d7a879dd8ff656d33903acc1eff252e1af0",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "9bd5a68176b09d5fdf21c70d8234ba522a9f1865bd635180ab421051e0bb9d95",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "420632b0edd607af7d57a9cdd438b6be162178506c99cf685937d04a8db91950",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "a8895642ad6d176585f16678a0a0731eaf2ac0e34a3767eb81f3c0b7f3cc556f",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
+    },
+    {
+      "fingerprint": "60106d0d490f8debc193fe532b49cf29eb0bc3ac4a32972144f2af9a366043d2",
+      "deliveredAt": "2026-12-30T02:41:51.552Z"
     }
   ]
 }
